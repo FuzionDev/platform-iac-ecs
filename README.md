@@ -130,6 +130,8 @@ Only one stack per AWS account should create the GitHub OIDC provider with `gith
 
 The template pins Ruby `3.3.6` and CI uses Terraform `1.15.5`; the stack requires Terraform `>= 1.15.0`.
 
+In GitHub Actions, `ecs-platform.yml` checks formatting and builds and validates every environment on each pull request, and `trivy.yml` runs a report-only Trivy scan whose findings appear in the Security tab.
+
 ```bash
 terraform fmt -check -recursive app config
 RUBYOPT=-rlogger AWS_REGION=us-east-1 TS_ENV=dev TS_VERSION_CHECK=0 bundle exec terraspace build ecs_app
