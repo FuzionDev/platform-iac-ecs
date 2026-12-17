@@ -9,8 +9,9 @@ Prefer plain Terraform without Ruby? See [platform-iac-ecs-terraform](https://gi
 The `ecs_app` stack provisions:
 
 - VPC, public/private subnets, Internet Gateway, route tables, and optional NAT.
+- Optional VPC flow logs to CloudWatch, on in prod.
 - Optional adoption of an existing VPC and subnet set.
-- ECR repositories per service, with optional lifecycle policies.
+- ECR repositories per service, with optional lifecycle policies and immutable tags in prod.
 - ECS cluster, Fargate services, and task definitions for any number of services.
 - Shared public ALB, target groups, listener rules, optional HTTPS, and optional URL rewrites.
 - IAM execution and task roles, including optional per-service S3 bucket access.
@@ -125,6 +126,21 @@ github_deploy_branches = ["main"]
 ```
 
 Only one stack per AWS account should create the GitHub OIDC provider with `github_deploy_create_oidc_provider = true`; other stacks can reuse the account-level provider.
+
+## Prod defaults
+
+These settings default to `null`, which means on in `prod` and off everywhere else. Set them in tfvars to override:
+
+```hcl
+enable_flow_logs         = true        # VPC flow logs to CloudWatch
+ecr_image_tag_mutability = "IMMUTABLE" # tags cannot be overwritten
+```
+
+VPC flow logs go to the CloudWatch log group `/vpc/<name>-<env>/flow-logs` and are kept for `flow_logs_retention_days` (30 by default). They cost about $0.50 per GB ingested, usually a few dollars a month for a small app.
+
+In prod, ECR repositories default to IMMUTABLE tags, so a pushed tag can never be overwritten. Deploy prod with unique tags (for example the git commit SHA) instead of `latest`, or set `ecr_image_tag_mutability = "MUTABLE"`.
+
+Findings that are by design in a public web template (internet-facing load balancer, HTTP before a certificate is set, outbound access to any address) are listed with reasons in `.trivyignore`, and Trivy scans the prod configuration.
 
 ## Validation
 
