@@ -2,6 +2,8 @@
 
 Terraspace/Terraform infrastructure template for generalized AWS ECS/Fargate service deployments.
 
+Prefer plain Terraform without Ruby? See [platform-iac-ecs-terraform](https://github.com/FuzionDev/platform-iac-ecs-terraform), the same stack driven by `terraform` and a Makefile.
+
 ## What This Provides
 
 The `ecs_app` stack provisions:
