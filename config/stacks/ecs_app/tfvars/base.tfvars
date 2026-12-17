@@ -4,7 +4,7 @@ environment = "dev"
 
 tags = {
   Owner      = "platform"
-  Repository = "platform-iac"
+  Repository = "platform-iac-ecs"
 }
 
 vpc_cidr             = "10.20.0.0/16"
