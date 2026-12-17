@@ -66,6 +66,12 @@ variable "create_http_listener_rules" {
   default     = true
 }
 
+variable "create_https_listener_rules" {
+  description = "Whether to create HTTPS listener rules."
+  type        = bool
+  default     = false
+}
+
 variable "vpc_id" {
   description = "VPC ID."
   type        = string

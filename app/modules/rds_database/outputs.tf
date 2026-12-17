@@ -4,9 +4,13 @@ output "endpoint" {
 }
 
 output "credentials_secret_arn" {
-  description = "Secrets Manager ARN containing generated database credentials."
-  value       = try(aws_secretsmanager_secret.database[0].arn, null)
-  sensitive   = true
+  description = "Secrets Manager ARN containing database credentials, either RDS-managed or Terraform-generated."
+  value       = try(coalesce(try(aws_db_instance.this[0].master_user_secret[0].secret_arn, null), try(aws_secretsmanager_secret.database[0].arn, null)), null)
+}
+
+output "master_user_secret_arn" {
+  description = "RDS-managed master user secret ARN when manage_master_user_password is enabled."
+  value       = try(aws_db_instance.this[0].master_user_secret[0].secret_arn, null)
 }
 
 output "security_group_id" {

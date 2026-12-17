@@ -13,6 +13,11 @@ output "zone_id" {
   value       = aws_lb.this.zone_id
 }
 
+output "arn_suffix" {
+  description = "ALB ARN suffix used by CloudWatch metrics."
+  value       = aws_lb.this.arn_suffix
+}
+
 output "http_listener_arn" {
   description = "HTTP listener ARN."
   value       = aws_lb_listener.http.arn

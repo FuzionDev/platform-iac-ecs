@@ -111,6 +111,7 @@ resource "aws_ecs_service" "service" {
   enable_execute_command             = each.value.enable_execute_command
   deployment_minimum_healthy_percent = each.value.deployment_minimum_healthy_percent
   deployment_maximum_percent         = each.value.deployment_maximum_percent
+  health_check_grace_period_seconds  = coalesce(each.value.health_check_grace_period_seconds, 0)
 
   network_configuration {
     security_groups  = [aws_security_group.service.id]
@@ -159,10 +160,25 @@ resource "aws_lb_listener_rule" "http_service" {
       }
     }
   }
+
+  dynamic "transform" {
+    for_each = each.value.url_rewrite == null ? [] : [each.value.url_rewrite]
+
+    content {
+      type = "url-rewrite"
+
+      url_rewrite_config {
+        rewrite {
+          regex   = transform.value.regex
+          replace = transform.value.replace
+        }
+      }
+    }
+  }
 }
 
 resource "aws_lb_listener_rule" "https_service" {
-  for_each = var.https_listener_arn != null ? local.routed_services : {}
+  for_each = var.create_https_listener_rules ? local.routed_services : {}
 
   listener_arn = var.https_listener_arn
   priority     = local.listener_priorities[each.key]
@@ -188,6 +204,21 @@ resource "aws_lb_listener_rule" "https_service" {
     content {
       host_header {
         values = condition.value
+      }
+    }
+  }
+
+  dynamic "transform" {
+    for_each = each.value.url_rewrite == null ? [] : [each.value.url_rewrite]
+
+    content {
+      type = "url-rewrite"
+
+      url_rewrite_config {
+        rewrite {
+          regex   = transform.value.regex
+          replace = transform.value.replace
+        }
       }
     }
   }

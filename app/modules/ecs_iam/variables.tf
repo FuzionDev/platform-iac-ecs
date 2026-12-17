@@ -14,6 +14,18 @@ variable "secret_arns" {
   default     = []
 }
 
+variable "service_s3_bucket_arns" {
+  description = "S3 bucket ARNs keyed by service name for task-role access."
+  type        = map(string)
+  default     = {}
+}
+
+variable "service_s3_kms_key_arns" {
+  description = "S3 bucket KMS key ARNs keyed by service name for task-role access."
+  type        = map(string)
+  default     = {}
+}
+
 variable "tags" {
   description = "Tags applied to supported resources."
   type        = map(string)

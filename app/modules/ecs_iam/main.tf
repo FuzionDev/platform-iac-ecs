@@ -66,3 +66,58 @@ resource "aws_iam_role_policy" "task_custom" {
   role   = aws_iam_role.task[each.key].id
   policy = each.value
 }
+
+resource "aws_iam_role_policy" "task_s3_bucket" {
+  for_each = var.service_s3_bucket_arns
+
+  name = "${var.name_prefix}-${each.key}-s3"
+  role = aws_iam_role.task[each.key].id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "s3:GetBucketLocation",
+          "s3:ListBucket"
+        ]
+        Resource = each.value
+      },
+      {
+        Effect = "Allow"
+        Action = [
+          "s3:AbortMultipartUpload",
+          "s3:DeleteObject",
+          "s3:GetObject",
+          "s3:ListMultipartUploadParts",
+          "s3:PutObject"
+        ]
+        Resource = "${each.value}/*"
+      }
+    ]
+  })
+}
+
+resource "aws_iam_role_policy" "task_s3_kms" {
+  for_each = var.service_s3_kms_key_arns
+
+  name = "${var.name_prefix}-${each.key}-s3-kms"
+  role = aws_iam_role.task[each.key].id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "kms:Decrypt",
+          "kms:DescribeKey",
+          "kms:Encrypt",
+          "kms:GenerateDataKey"
+        ]
+        Resource = each.value
+      }
+    ]
+  })
+}

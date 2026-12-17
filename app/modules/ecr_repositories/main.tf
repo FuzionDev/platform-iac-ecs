@@ -27,3 +27,26 @@ resource "aws_ecr_repository" "service" {
     Service = each.key
   })
 }
+
+resource "aws_ecr_lifecycle_policy" "service" {
+  for_each = var.lifecycle_policy_max_images == null ? {} : aws_ecr_repository.service
+
+  repository = each.value.name
+
+  policy = jsonencode({
+    rules = [
+      {
+        rulePriority = 1
+        description  = "Keep only the latest ${var.lifecycle_policy_max_images} images"
+        selection = {
+          tagStatus   = "any"
+          countType   = "imageCountMoreThan"
+          countNumber = var.lifecycle_policy_max_images
+        }
+        action = {
+          type = "expire"
+        }
+      }
+    ]
+  })
+}

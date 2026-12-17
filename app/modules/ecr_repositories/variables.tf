@@ -14,6 +14,12 @@ variable "ecr_force_delete" {
   default     = false
 }
 
+variable "lifecycle_policy_max_images" {
+  description = "Maximum number of images to retain per ECR repository. Set null to skip lifecycle policy management."
+  type        = number
+  default     = 10
+}
+
 variable "tags" {
   description = "Tags applied to supported resources."
   type        = map(string)
