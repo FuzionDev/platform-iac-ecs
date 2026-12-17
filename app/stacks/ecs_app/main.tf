@@ -142,14 +142,16 @@ module "network" {
 
   source = "../../modules/network"
 
-  name_prefix          = local.name_prefix
-  vpc_cidr             = var.vpc_cidr
-  availability_zones   = var.availability_zones
-  public_subnet_cidrs  = var.public_subnet_cidrs
-  private_subnet_cidrs = var.private_subnet_cidrs
-  enable_nat_gateway   = var.enable_nat_gateway
-  single_nat_gateway   = var.single_nat_gateway
-  tags                 = local.common_tags
+  name_prefix              = local.name_prefix
+  vpc_cidr                 = var.vpc_cidr
+  availability_zones       = var.availability_zones
+  public_subnet_cidrs      = var.public_subnet_cidrs
+  private_subnet_cidrs     = var.private_subnet_cidrs
+  enable_nat_gateway       = var.enable_nat_gateway
+  single_nat_gateway       = var.single_nat_gateway
+  enable_flow_logs         = local.enable_flow_logs
+  flow_logs_retention_days = var.flow_logs_retention_days
+  tags                     = local.common_tags
 }
 
 module "ecr" {
@@ -159,6 +161,7 @@ module "ecr" {
   services                    = var.services
   ecr_force_delete            = var.ecr_force_delete
   lifecycle_policy_max_images = var.ecr_lifecycle_policy_max_images
+  image_tag_mutability        = local.ecr_image_tag_mutability
   tags                        = local.common_tags
 }
 
@@ -444,4 +447,12 @@ resource "aws_cloudwatch_metric_alarm" "alb_5xx_high" {
   }
 
   tags = local.common_tags
+}
+
+locals {
+  is_prod = var.environment == "prod"
+
+  # Safe defaults in prod; explicit values in tfvars always win.
+  enable_flow_logs         = coalesce(var.enable_flow_logs, local.is_prod)
+  ecr_image_tag_mutability = coalesce(var.ecr_image_tag_mutability, local.is_prod ? "IMMUTABLE" : "MUTABLE")
 }
