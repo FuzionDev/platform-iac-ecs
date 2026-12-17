@@ -42,7 +42,7 @@ env:
 jobs:
   validate:
     name: Format, build and validate ${{ matrix.environment }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -80,7 +80,7 @@ jobs:
     name: Plan or apply ${{ inputs.environment }} stack
     if: github.event_name == 'workflow_dispatch'
     needs: validate
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment: ${{ inputs.environment }}
     env:
       TS_ENV: ${{ inputs.environment }}
