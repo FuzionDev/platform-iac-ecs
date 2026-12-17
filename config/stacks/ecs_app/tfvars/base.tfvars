@@ -14,10 +14,21 @@ private_subnet_cidrs = ["10.20.10.0/24", "10.20.11.0/24"]
 enable_nat_gateway   = true
 single_nat_gateway   = true
 
+default_image_tag    = "latest"
 default_service_name = "website"
 certificate_arn      = null
 
 route53 = {
+  enabled = false
+}
+
+app_bucket_service_name = "backend"
+app_bucket = {
+  enabled = false
+}
+
+database_service_name = "backend"
+database = {
   enabled = false
 }
 
@@ -27,11 +38,10 @@ services = {
     desired_count         = 1
     cpu                   = 256
     memory                = 512
-    image_tag             = "latest"
     path_patterns         = ["/*"]
     listener_priority     = 100
     health_check_path     = "/"
-    managed_secret_names  = []
+    health_check_matcher  = "200-499"
     environment           = {}
     secrets               = {}
     create_ecr_repository = true
@@ -42,11 +52,10 @@ services = {
     desired_count         = 1
     cpu                   = 256
     memory                = 512
-    image_tag             = "latest"
     path_patterns         = ["/app/*"]
     listener_priority     = 110
     health_check_path     = "/"
-    managed_secret_names  = []
+    health_check_matcher  = "200-499"
     environment           = {}
     secrets               = {}
     create_ecr_repository = true
@@ -57,11 +66,10 @@ services = {
     desired_count         = 1
     cpu                   = 512
     memory                = 1024
-    image_tag             = "latest"
     path_patterns         = ["/api/*"]
     listener_priority     = 120
     health_check_path     = "/health"
-    managed_secret_names  = ["DATABASE_URL", "JWT_SECRET"]
+    health_check_matcher  = "200-399"
     environment           = {}
     secrets               = {}
     create_ecr_repository = true
@@ -72,17 +80,12 @@ services = {
     desired_count         = 1
     cpu                   = 256
     memory                = 512
-    image_tag             = "latest"
     path_patterns         = ["/admin/*"]
     listener_priority     = 130
     health_check_path     = "/"
-    managed_secret_names  = []
+    health_check_matcher  = "200-499"
     environment           = {}
     secrets               = {}
     create_ecr_repository = true
   }
-}
-
-database = {
-  enabled = false
 }

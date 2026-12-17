@@ -1,16 +1,21 @@
 output "vpc_id" {
   description = "VPC ID."
-  value       = module.network.vpc_id
+  value       = local.network_vpc_id
 }
 
 output "public_subnet_ids" {
   description = "Public subnet IDs."
-  value       = module.network.public_subnet_ids
+  value       = local.network_public_subnet_ids
+}
+
+output "active_public_subnet_ids" {
+  description = "Public subnet IDs used by ALB and public ECS services."
+  value       = local.active_public_subnet_ids
 }
 
 output "private_subnet_ids" {
   description = "Private subnet IDs."
-  value       = module.network.private_subnet_ids
+  value       = local.network_private_subnet_ids
 }
 
 output "cluster_name" {
@@ -28,9 +33,14 @@ output "alb_zone_id" {
   value       = module.alb.zone_id
 }
 
-output "route53_record" {
-  description = "Route53 record name when enabled."
-  value       = module.dns.record_fqdn
+output "route53_alias_record_names" {
+  description = "Route53 alias records managed for the shared ALB."
+  value       = keys(aws_route53_record.alb_alias)
+}
+
+output "route53_cname_record_names" {
+  description = "Route53 CNAME records managed by the stack."
+  value       = keys(aws_route53_record.cname)
 }
 
 output "ecr_repository_urls" {
@@ -43,10 +53,35 @@ output "service_names" {
   value       = module.services.service_names
 }
 
+output "github_deploy_role_arn" {
+  description = "IAM role ARN for GitHub Actions service deployments."
+  value       = module.github_deploy_iam.role_arn
+}
+
+output "github_deploy_oidc_provider_arn" {
+  description = "GitHub Actions OIDC provider ARN used by the deploy role."
+  value       = module.github_deploy_iam.oidc_provider_arn
+}
+
 output "managed_service_secret_arns" {
-  description = "Managed Secrets Manager ARNs keyed as service/secret."
-  value       = module.managed_secrets.secret_arns
+  description = "Deprecated compatibility output. Runtime secrets are referenced by existing Secrets Manager names."
+  value       = {}
   sensitive   = true
+}
+
+output "app_bucket_name" {
+  description = "Application S3 bucket name when enabled."
+  value       = module.app_bucket.bucket_name
+}
+
+output "app_bucket_arn" {
+  description = "Application S3 bucket ARN when enabled."
+  value       = module.app_bucket.bucket_arn
+}
+
+output "app_bucket_kms_key_arn" {
+  description = "KMS key ARN used for application S3 bucket encryption."
+  value       = module.app_bucket.kms_key_arn
 }
 
 output "database_endpoint" {
@@ -58,4 +93,9 @@ output "database_credentials_secret_arn" {
   description = "Secrets Manager ARN containing generated database credentials."
   value       = module.database.credentials_secret_arn
   sensitive   = true
+}
+
+output "application_base_url" {
+  description = "Public application origin. Defaults to the ALB origin when public_base_url is unset."
+  value       = local.public_origin
 }
