@@ -134,7 +134,7 @@ In GitHub Actions, `ecs-platform.yml` checks formatting and builds and validates
 
 ```bash
 terraform fmt -check -recursive app config
-RUBYOPT=-rlogger AWS_REGION=us-east-1 TS_ENV=dev TS_VERSION_CHECK=0 bundle exec terraspace build ecs_app
+AWS_REGION=us-east-1 TS_ENV=dev TS_VERSION_CHECK=0 bundle exec terraspace build ecs_app
 terraform -chdir=.terraspace-cache/us-east-1/dev/stacks/ecs_app init -backend=false -input=false
 terraform -chdir=.terraspace-cache/us-east-1/dev/stacks/ecs_app validate
 ```
